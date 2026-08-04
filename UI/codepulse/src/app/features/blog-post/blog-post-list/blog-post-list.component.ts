@@ -18,10 +18,9 @@ export class BlogPostListComponent implements OnInit {
   }
   
   ngOnInit(): void {
-    
     //get all blogposts from api
     this.blogPost$ = this.blogPostService.getAllBlogPosts();
-   
+   console.log(this.blogPost$)
   }
 
 }

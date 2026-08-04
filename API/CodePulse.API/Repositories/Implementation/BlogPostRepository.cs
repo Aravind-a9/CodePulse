@@ -24,7 +24,32 @@ namespace CodePulse.API.Repositories.Implementation
 
         public async Task<IEnumerable<BlogPost?>> GetAllAsync()
         {
-            return await dbContext.BlogPosts.ToListAsync();
+            return await dbContext.BlogPosts.Include(x=>x.Categories).ToListAsync();
+        }
+
+        public async Task<BlogPost?> GetByIdAsync(Guid id)
+        {
+            return await dbContext.BlogPosts.Include(x=>x.Categories).FirstOrDefaultAsync(x=>x.Id == id);
+        }
+
+        public async Task<BlogPost?> UpdateAsync(BlogPost blogPost)
+        {
+            var existingCategories = await dbContext.BlogPosts.Include(x=>x.Categories)
+                .FirstOrDefaultAsync(x => x.Id == blogPost.Id);
+
+            if (existingCategories == null)
+            {
+                return null;
+            }
+
+            //update blogpost
+            dbContext.Entry(existingCategories).CurrentValues.SetValues(blogPost);
+
+            //updatge categories
+            existingCategories.Categories = blogPost.Categories;
+            await dbContext.SaveChangesAsync();
+
+            return blogPost;
         }
     }
 }
